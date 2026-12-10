@@ -5,23 +5,30 @@ from datetime import datetime, timezone
 
 from . import fetch
 from .checks import WEB_CHECKS, apk
+from .checks import sast
 from .context import ScanContext
 from .model import CheckOutcome, ScanResult
 
 
-def _web_target(target: str) -> bool:
-    return not target.lower().endswith((".apk", ".aab"))
+def _target_kind(target: str) -> str:
+    if os.path.isdir(target):
+        return "code"
+    if target.lower().endswith((".apk", ".aab")):
+        return "android"
+    return "web"
 
 
 def scan(target: str, timeout: float = 15.0) -> ScanResult:
     started = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     result = ScanResult(target=target, target_type="", started_at=started)
-    if _web_target(target):
-        result.target_type = "web"
+    kind = _target_kind(target)
+    result.target_type = kind
+    if kind == "web":
         _scan_web(result, target, timeout)
-    else:
-        result.target_type = "android"
+    elif kind == "android":
         _scan_apk(result, target)
+    else:
+        _scan_code(result, target)
     return result
 
 
@@ -51,6 +58,21 @@ def _scan_web(result: ScanResult, target: str, timeout: float):
         for outcome in outcomes:
             result.checks_run.append(outcome)
         result.findings.extend(findings)
+
+
+def _scan_code(result: ScanResult, root: str):
+    if not os.path.isdir(root):
+        result.add(CheckOutcome("SA", "Read source tree", "error", f"no such directory: {root}"))
+        return
+    ctx = ScanContext(base_url=root, page=None, target_path=root)
+    try:
+        outcomes, findings = sast.run(ctx)
+    except Exception as e:
+        result.add(CheckOutcome(sast.CHECK_ID, sast.NAME, "error", f"check crashed: {e}"))
+        return
+    for outcome in outcomes:
+        result.checks_run.append(outcome)
+    result.findings.extend(findings)
 
 
 def _scan_apk(result: ScanResult, path: str):

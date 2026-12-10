@@ -16,8 +16,8 @@ def _build_parser():
     parser.add_argument("--version", action="version", version=f"tsuba {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    scan = sub.add_parser("scan", help="Scan a URL or an .apk file")
-    scan.add_argument("target", help="URL (e.g. https://example.com) or path to an .apk")
+    scan = sub.add_parser("scan", help="Scan a URL, an .apk file, or a source directory")
+    scan.add_argument("target", help="URL, path to an .apk, or directory of source code")
     scan.add_argument("--format", choices=reporting.FORMATS, default="text",
                       help="Report format (default: text)")
     scan.add_argument("--out", metavar="FILE", help="Write the report to a file instead of stdout")

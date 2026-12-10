@@ -30,6 +30,9 @@ tsuba scan https://example.com
 # Scan an Android app
 tsuba scan ./app-release.apk
 
+# Scan a source tree for privacy smells (SAST)
+tsuba scan ./your-project
+
 # Or use the local web dashboard
 tsuba web            # opens a browser UI at http://127.0.0.1:8731
 ```
@@ -59,6 +62,7 @@ tsuba scan https://example.com --fail-on medium              # exit 1 on medium+
 | **Sensitive data in URLs** | Credentials, tokens, and session IDs in query strings (high); emails, phone numbers, user IDs (medium/high) — URLs end up in logs and Referrer headers |
 | **Browser permissions** | Missing or partial Permissions-Policy header, third-party iframes that can request camera/microphone/location |
 | **Android permissions** *(.apk / .aab)* | Full permission inventory, permissions touching personal data (location, camera, microphone, contacts, SMS, phone, storage, sensors), `usesCleartextTraffic=true`, `allowBackup=true` |
+| **Static code analysis** *(directory)* | Hardcoded secrets and API keys (evidence redacted), personal data written to logs or localStorage, cleartext http:// endpoints, tracking SDK references |
 
 Every finding comes with severity (high / medium / low / info), evidence from
 the page or manifest, and a suggested fix. See
@@ -72,6 +76,10 @@ bundled demo page.
   scripts, pixels, iframes, form actions, and URLs in inline scripts.
 - **Android targets:** Tsuba parses the compiled binary manifest inside the
   APK (no external tools needed) with a byte-level fallback scanner.
+- **Source trees:** Tsuba walks the directory (skipping `node_modules`,
+  `.venv`, build output, and binaries) and lints each source file line by
+  line. It is a heuristic check for privacy smells — every finding deserves
+  a human look, and secret evidence is redacted in reports.
 - **Tsuba never runs your app's JavaScript and never contacts third-party
   hosts itself** — it only requests your target, so scanning stays quiet.
 - **Zero dependencies:** the package is pure standard-library Python ≥ 3.9.
@@ -92,12 +100,14 @@ The exit code is `1` when findings at or above the `--fail-on` severity exist,
 so a privacy regression fails the build. JSON output (`--format json`) is
 stable for parsing into your own tooling.
 
-## Sample report
+## Sample reports
 
 [sample-report/report.md](sample-report/report.md) is a real scan of the
 bundled demo page (4 high · 3 medium · 1 low · 2 info), and
 [sample-report/report.json](sample-report/report.json) is the same scan as
-JSON.
+JSON. [sample-report/sast-report.md](sample-report/sast-report.md) is a SAST
+scan of [examples/leaky-app](examples/leaky-app), a deliberately bad source
+tree checked in for trying `tsuba scan ./examples/leaky-app` yourself.
 
 ## Development
 
