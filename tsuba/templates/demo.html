@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tsuba demo — deliberately leaky page</title>
+</head>
+<body>
+<h1>Tsuba demo shop</h1>
+<p>This page exists so you can see every check fire. It is safe to scan: Tsuba
+does not load these resources, it only reads what the page declares.</p>
+
+<!-- Third-party trackers -->
+<script src="https://www.googletagmanager.com/gtag/js?id=G-DEMO123"></script>
+<script src="https://www.google-analytics.com/analytics.js"></script>
+<img src="https://sync.hotjar.com/pixel" width="1" height="1" alt="">
+<iframe src="https://www.facebook.com/plugins/like.php" width="80" height="20"></iframe>
+
+<!-- Mixed content + credentials in a URL -->
+<form action="http://demo-shop.example/login" method="post">
+  <input type="text" name="email" placeholder="email">
+  <input type="password" name="password" placeholder="password">
+</form>
+
+<!-- Email and session token in URLs -->
+<a href="https://demo-shop.example/profile?email=jane%40example.com&id=42">your profile</a>
+<a href="https://api.demo-shop.example/reset?token=abc123def&user=42">password reset link</a>
+
+<script>
+  // Beacons inside inline scripts are found too.
+  navigator.sendBeacon("//segment.io/v1/pixel");
+  fetch("https://api.mixpanel.com/track?token=demo_token_123");
+</script>
+</body>
+</html>

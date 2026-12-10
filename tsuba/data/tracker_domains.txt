@@ -1,0 +1,56 @@
+# domain <tab> category
+# Matched as suffix: example.com matches www.example.com.
+google-analytics.com	analytics
+googletagmanager.com	tag manager
+googletagservices.com	ads
+doubleclick.net	ads
+googlesyndication.com	ads
+googleadservices.com	ads
+adservice.google.com	ads
+ads.google.com	ads
+connect.facebook.net	ads / social
+facebook.com	ads / social
+facebook.net	ads / social
+graph.facebook.com	social
+hotjar.com	analytics
+hotjar.io	analytics
+clarity.ms	analytics
+segment.com	analytics
+segment.io	analytics
+mixpanel.com	analytics
+amplitude.com	analytics
+fullstory.com	analytics
+mouseflow.com	analytics
+quantserve.com	ads
+scorecardresearch.com	ads
+criteo.com	ads
+criteo.net	ads
+adnxs.com	ads
+taboola.com	ads
+outbrain.com	ads
+sharethrough.com	ads
+pubmatic.com	ads
+rubiconproject.com	ads
+openx.net	ads
+casalemedia.com	ads
+adsrvr.org	ads
+crashlytics.com	crash reporting
+sentry.io	error reporting
+bugsnag.com	error reporting
+newrelic.com	analytics
+nr-data.net	analytics
+optimizely.com	experiments
+crazyegg.com	analytics
+matomo.cloud	analytics
+cdn.mouseflow.com	analytics
+branch.io	attribution
+appsflyer.com	attribution
+adjust.com	attribution
+kochava.com	attribution
+onesignal.com	push notifications
+pushwoosh.com	push notifications
+intercom.io	customer messaging
+zendesk.com	customer messaging
+cdn.heapanalytics.com	analytics
+bat.bing.com	ads
+clarity.microsoft.com	analytics

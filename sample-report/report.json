@@ -1,0 +1,145 @@
+{
+  "tool": "tsuba",
+  "version": "0.1.0",
+  "target": "http://127.0.0.1:8731/demo/",
+  "target_type": "web",
+  "generated": "2026-12-09 17:09 UTC",
+  "summary": {
+    "high": 4,
+    "medium": 3,
+    "low": 1,
+    "info": 2
+  },
+  "checks": [
+    {
+      "id": "TR",
+      "name": "Transport security",
+      "status": "fail",
+      "note": ""
+    },
+    {
+      "id": "TP",
+      "name": "Third-party trackers",
+      "status": "fail",
+      "note": ""
+    },
+    {
+      "id": "LE",
+      "name": "Sensitive data in URLs",
+      "status": "fail",
+      "note": ""
+    },
+    {
+      "id": "PM",
+      "name": "Browser permissions",
+      "status": "pass",
+      "note": ""
+    }
+  ],
+  "findings": [
+    {
+      "id": "TR-HTTPS-REDIRECT",
+      "severity": "high",
+      "title": "Plain HTTP is not redirected to HTTPS",
+      "detail": "Requests to http://127.0.0.1:8731/demo/ stay on unencrypted HTTP (ended at http://127.0.0.1:8731/demo/). Anyone on the same network can read and modify the traffic.",
+      "evidence": [
+        "http:// -> http://127.0.0.1:8731/demo/"
+      ],
+      "recommendation": "Redirect all HTTP traffic to HTTPS with a permanent redirect."
+    },
+    {
+      "id": "TR-HSTS",
+      "severity": "medium",
+      "title": "No Strict-Transport-Security header",
+      "detail": "The site does not tell browsers to refuse future plain-HTTP connections, so an early request can still be downgraded.",
+      "evidence": [],
+      "recommendation": "Send \"Strict-Transport-Security: max-age=31536000; includeSubDomains\"."
+    },
+    {
+      "id": "TR-MIXED",
+      "severity": "high",
+      "title": "Page loads resources over unencrypted HTTP",
+      "detail": "1 resource(s) are fetched over http:// from an HTTPS page; their contents can be read or replaced in transit.",
+      "evidence": [
+        "http://demo-shop.example/login"
+      ],
+      "recommendation": "Load every script, style, image, and form action over HTTPS."
+    },
+    {
+      "id": "TP-TRACKERS",
+      "severity": "medium",
+      "title": "Page references known third-party trackers",
+      "detail": "6 known tracker host(s) are referenced by the page. They may receive visitor data such as IP address, user agent, and browsing behaviour.",
+      "evidence": [
+        "facebook.com (ads / social)",
+        "google-analytics.com (analytics)",
+        "googletagmanager.com (tag manager)",
+        "hotjar.com (analytics)",
+        "mixpanel.com (analytics)",
+        "segment.io (analytics)"
+      ],
+      "recommendation": "Remove or consent-gate these integrations; document each one in your privacy notice."
+    },
+    {
+      "id": "TP-THIRD-PARTY",
+      "severity": "info",
+      "title": "Page loads resources from third-party origins",
+      "detail": "2 third-party host(s) are contacted when the page loads. Not identified as trackers, but they see the visitor's request (IP, user agent, referrer).",
+      "evidence": [
+        "api.demo-shop.example",
+        "demo-shop.example"
+      ],
+      "recommendation": "Keep the list short and self-host what you can."
+    },
+    {
+      "id": "LE-SECRET-PARAM",
+      "severity": "high",
+      "title": "Credentials or tokens appear in URLs",
+      "detail": "Query parameters that look like credentials, tokens, or session identifiers are placed in URLs. URLs are recorded in server logs, browser history, and Referrer headers, so anything in them leaks.",
+      "evidence": [
+        "https://api.demo-shop.example/reset?token=...",
+        "https://api.mixpanel.com/track?token=..."
+      ],
+      "recommendation": "Send credentials in request bodies or headers, never in URLs."
+    },
+    {
+      "id": "LE-PII-PARAM",
+      "severity": "medium",
+      "title": "Personal data appears in URLs",
+      "detail": "Query parameters with personal-data-like names (email, phone, user id, address) are placed in URLs, which leaks them to logs and referrers.",
+      "evidence": [
+        "https://api.demo-shop.example/reset?user=...",
+        "https://demo-shop.example/profile?email=..."
+      ],
+      "recommendation": "Move personal data out of URLs into request bodies or headers."
+    },
+    {
+      "id": "LE-EMAIL-IN-URL",
+      "severity": "high",
+      "title": "Email addresses embedded in URLs",
+      "detail": "Email addresses appear inside query strings. They end up in access logs, analytics events, and referrer headers.",
+      "evidence": [
+        "jane@example.com  (in ?email=... of https://demo-shop.example/profile)"
+      ],
+      "recommendation": "Remove email addresses from URLs; pass them only in encrypted request bodies."
+    },
+    {
+      "id": "PM-POLICY-MISSING",
+      "severity": "low",
+      "title": "No Permissions-Policy header",
+      "detail": "Without a Permissions-Policy, any script or embedded frame the page loads can ask the visitor for camera, microphone, or location access.",
+      "evidence": [],
+      "recommendation": "Send a Permissions-Policy that denies sensitive features you do not use, e.g. \"camera=(), microphone=(), geolocation=()\"."
+    },
+    {
+      "id": "PM-THIRD-PARTY-FRAMES",
+      "severity": "info",
+      "title": "Third-party iframes are embedded",
+      "detail": "1 iframe(s) come from other origins. Embedded frames can request device permissions (camera, microphone, location) and receive user interactions.",
+      "evidence": [
+        "https://www.facebook.com/plugins/like.php"
+      ],
+      "recommendation": "Embed only what you need, from origins you trust, and restrict their permissions via Permissions-Policy."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Tsuba logo">
+  <!-- Tsuba: sword guard. Rounded-square disc in deep indigo, off-white
+       slot where the blade passes, magnifying-glass cut, hanko-red stamp. -->
+  <rect x="14" y="14" width="228" height="228" rx="64" fill="#1F2A44"/>
+  <rect x="114" y="14" width="28" height="228" fill="#FAF6EF"/>
+  <circle cx="80" cy="98" r="24" fill="none" stroke="#FAF6EF" stroke-width="14"/>
+  <path d="M96 114 L106 130" stroke="#FAF6EF" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="210" cy="46" r="18" fill="#C8372D"/>
+</svg>

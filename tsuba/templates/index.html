@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tsuba — privacy scan</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect x='28' y='28' width='200' height='200' rx='64' fill='%231F2A44'/%3E%3Crect x='114' y='28' width='28' height='200' fill='%23FAF6EF'/%3E%3Ccircle cx='82' cy='96' r='22' fill='none' stroke='%23FAF6EF' stroke-width='12'/%3E%3Cpath d='M96 110 L128 128' stroke='%23FAF6EF' stroke-width='12' stroke-linecap='round'/%3E%3Ccircle cx='196' cy='60' r='18' fill='%23C8372D'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #1F2A44;
+    --paper: #FAF6EF;
+    --accent: #C8372D;
+    --muted: #6B7285;
+    --line: #E4DDD0;
+    --ok: #2F7D4F;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.55;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 20px 24px; border-bottom: 3px solid var(--ink);
+  }
+  header img { width: 44px; height: 44px; }
+  header h1 { font-size: 22px; margin: 0; letter-spacing: 0.5px; }
+  header p { margin: 0; color: var(--muted); font-size: 13px; }
+  main { max-width: 860px; margin: 0 auto; padding: 28px 24px 64px; width: 100%; flex: 1; }
+  form.scan { display: flex; gap: 10px; flex-wrap: wrap; }
+  input[type="url"], input[type="text"] {
+    flex: 1 1 340px; padding: 12px 14px; font-size: 15px;
+    border: 2px solid var(--ink); border-radius: 8px; background: #fff; color: var(--ink);
+  }
+  input[type="url"]:focus { outline: 3px solid var(--accent); outline-offset: 1px; }
+  button {
+    padding: 12px 22px; font-size: 15px; font-weight: 600; cursor: pointer;
+    background: var(--ink); color: var(--paper); border: 2px solid var(--ink); border-radius: 8px;
+  }
+  button:hover { background: var(--accent); border-color: var(--accent); }
+  button:disabled { opacity: 0.55; cursor: wait; }
+  .apk-row { margin-top: 12px; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
+  .apk-row input[type="file"] { font-size: 14px; }
+  .hint { margin-top: 14px; font-size: 13px; color: var(--muted); }
+  .hint code { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+  .status { margin: 18px 0 0; font-size: 14px; color: var(--muted); min-height: 20px; }
+  .status.error { color: var(--accent); font-weight: 600; }
+  section#report { margin-top: 26px; }
+  .summary { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 22px; }
+  .chip {
+    padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 14px;
+    border: 2px solid var(--ink); background: #fff;
+  }
+  .chip.high { border-color: var(--accent); color: var(--accent); }
+  .chip.medium { border-color: #C77A2E; color: #9A5A1C; }
+  .chip.low { border-color: #B99A2E; color: #8a6d10; }
+  .chip.info { border-color: var(--line); color: var(--muted); }
+  .target-line { font-size: 15px; }
+  .target-line strong { word-break: break-all; }
+  .finding {
+    background: #fff; border: 2px solid var(--line); border-left-width: 6px;
+    border-radius: 10px; padding: 16px 18px; margin-bottom: 14px;
+  }
+  .finding.high { border-left-color: var(--accent); }
+  .finding.medium { border-left-color: #C77A2E; }
+  .finding.low { border-left-color: #B99A2E; }
+  .finding.info { border-left-color: var(--muted); }
+  .finding h3 { margin: 0 0 4px; font-size: 16px; }
+  .finding .sev { text-transform: uppercase; letter-spacing: 1px; font-size: 11px; font-weight: 800; }
+  .finding.high .sev { color: var(--accent); }
+  .finding.medium .sev { color: #9A5A1C; }
+  .finding.low .sev { color: #8a6d10; }
+  .finding.info .sev { color: var(--muted); }
+  .finding .id { color: var(--muted); font-size: 12px; font-family: ui-monospace, Menlo, monospace; }
+  .finding p { margin: 8px 0; font-size: 14px; }
+  .finding .fix { font-size: 14px; color: var(--ok); }
+  .evidence { margin: 8px 0 0; padding: 0; list-style: none; }
+  .evidence li {
+    font-family: ui-monospace, Menlo, monospace; font-size: 12.5px;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 6px;
+    padding: 5px 9px; margin: 4px 0; word-break: break-all;
+  }
+  table.checks { width: 100%; border-collapse: collapse; font-size: 14px; background: #fff;
+    border: 2px solid var(--line); border-radius: 10px; overflow: hidden; }
+  table.checks th, table.checks td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  table.checks th { background: var(--ink); color: var(--paper); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
+  .actions { margin: 20px 0 8px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .actions button { padding: 8px 14px; font-size: 13px; }
+  footer { border-top: 3px solid var(--ink); margin-top: 40px; padding: 18px 24px;
+    font-size: 13px; color: var(--muted); }
+  footer strong { color: var(--ink); }
+</style>
+</head>
+<body>
+<header>
+  <img src="assets/logo.svg" alt="Tsuba logo" onerror="this.style.display='none'">
+  <div>
+    <h1>Tsuba 🛡️</h1>
+    <p>A guard for your users' data — lightweight privacy checks.</p>
+  </div>
+</header>
+<main>
+  <form class="scan" id="scan-form">
+    <input type="text" id="target" placeholder="https://your-app.example" autocomplete="off" required>
+    <button type="submit" id="scan-btn">Scan</button>
+  </form>
+  <div class="apk-row">
+    <span>or scan an Android app:</span>
+    <input type="file" id="apk" accept=".apk,.aab">
+    <button type="button" id="apk-btn" disabled>Scan APK</button>
+  </div>
+  <p class="hint">
+    Try it on the bundled demo: <code>http://127.0.0.1:<span id="demo-port">8731</span>/demo/</code>
+    — a deliberately leaky page served next to this dashboard.
+  </p>
+  <div class="status" id="status"></div>
+  <section id="report" hidden></section>
+</main>
+<footer>
+  <strong>Responsible use:</strong> only scan apps you own or have permission to test.
+  Tsuba never runs your app's JavaScript and never contacts third parties itself.
+</footer>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+$("demo-port").textContent = location.port || "8731";
+
+const apkInput = $("apk");
+apkInput.addEventListener("change", () => { $("apk-btn").disabled = !apkInput.files.length; });
+
+function setStatus(msg, isError) {
+  const el = $("status");
+  el.textContent = msg || "";
+  el.classList.toggle("error", !!isError);
+}
+
+$("scan-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const target = $("target").value.trim();
+  if (!target) return;
+  const btn = $("scan-btn");
+  btn.disabled = true;
+  setStatus("Scanning " + target + " …");
+  try {
+    const res = await fetch("/api/scan?format=json&target=" + encodeURIComponent(target));
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || res.statusText);
+    render(data, target);
+    setStatus("");
+  } catch (err) {
+    setStatus("Scan failed: " + err.message, true);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$("apk-btn").addEventListener("click", async () => {
+  const file = apkInput.files[0];
+  if (!file) return;
+  const btn = $("apk-btn");
+  btn.disabled = true;
+  setStatus("Scanning " + file.name + " (" + Math.round(file.size / 1024) + " KB) …");
+  try {
+    const res = await fetch("/api/scan?name=" + encodeURIComponent(file.name), {
+      method: "POST",
+      headers: { "X-Filename": file.name, "Content-Type": "application/octet-stream" },
+      body: file,
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || res.statusText);
+    render(data, file.name);
+    setStatus("");
+  } catch (err) {
+    setStatus("Scan failed: " + err.message, true);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+let lastResult = null;
+
+function render(data, shownTarget) {
+  lastResult = data;
+  const report = $("report");
+  report.hidden = false;
+  const s = data.summary;
+  const chips = [["high", s.high], ["medium", s.medium], ["low", s.low], ["info", s.info]]
+    .map(([k, v]) => `<span class="chip ${k}">${v} ${k}</span>`).join("");
+
+  const checks = data.checks.map(c =>
+    `<tr><td>${esc(c.name)}</td><td>${c.status === "pass" ? "✅ pass" :
+      c.status === "fail" ? "⚠️ findings" : "❓ " + esc(c.status)}</td></tr>`).join("");
+
+  const findings = data.findings.map(f => `
+    <div class="finding ${f.severity}">
+      <span class="sev">${f.severity}</span>
+      <span class="id"> ${esc(f.id)}</span>
+      <h3>${esc(f.title)}</h3>
+      <p>${esc(f.detail)}</p>
+      ${f.evidence && f.evidence.length
+        ? `<ul class="evidence">${f.evidence.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      ${f.recommendation ? `<p class="fix">Fix: ${esc(f.recommendation)}</p>` : ""}
+    </div>`).join("");
+
+  report.innerHTML = `
+    <p class="target-line">Report for <strong>${esc(shownTarget)}</strong>
+      <span class="id">(${esc(data.target_type)} · ${esc(data.generated)})</span></p>
+    <div class="summary">${chips}</div>
+    <h2 style="font-size:17px">Checks run</h2>
+    <table class="checks"><tr><th>Check</th><th>Status</th></tr>${checks}</table>
+    <h2 style="font-size:17px;margin-top:24px">Findings</h2>
+    ${findings}
+    <div class="actions">
+      <button type="button" onclick="downloadJson()">⬇ Download JSON report</button>
+      ${data.target_type === "web"
+        ? '<button type="button" onclick="downloadMd()">⬇ Download Markdown report</button>' : ""}
+    </div>`;
+  report.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function downloadJson() {
+  if (!lastResult) return;
+  const blob = new Blob([JSON.stringify(lastResult, null, 2)], { type: "application/json" });
+  triggerDownload(blob, "tsuba-report.json");
+}
+
+function downloadMd() {
+  if (!lastResult) return;
+  const target = new URL(lastResult.target, location.origin).href;
+  window.open("/api/scan?format=md&target=" + encodeURIComponent(target), "_blank");
+}
+
+function triggerDownload(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// Deep link: /#<target> runs that scan on load.
+window.addEventListener("load", () => {
+  const target = decodeURIComponent(location.hash.slice(1)).trim();
+  if (target) {
+    $("target").value = target;
+    $("scan-form").requestSubmit();
+  }
+});
+</script>
+</body>
+</html>
